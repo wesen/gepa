@@ -13,14 +13,14 @@
 
 ## Phase 1: Core Merge + Multi-Param Port into go-go-gepa
 
-- [ ] Port config additions to `go-go-gepa/pkg/optimizer/gepa/config.go`:
-- [ ] `MergeProbability`, `MergeSystemPrompt`, `MergePromptTemplate`, `OptimizableKeys`, `ComponentSelector`.
-- [ ] Port optimizer structural additions to `go-go-gepa/pkg/optimizer/gepa/optimizer.go`:
-- [ ] `MergeInput`, `MergeFunc`, `SetMergeFunc`, dual-parent lineage metadata, component selector machinery.
-- [ ] Port merge prompt/template + reflector merge support to `go-go-gepa/pkg/optimizer/gepa/format.go` and `go-go-gepa/pkg/optimizer/gepa/reflector.go`.
-- [ ] Port runner flag surface and seed-candidate map support to `go-go-gepa/cmd/gepa-runner/main.go` and `go-go-gepa/cmd/gepa-runner/dataset.go`.
-- [ ] Port optional plugin merge callback support in `go-go-gepa/cmd/gepa-runner/plugin_loader.go`.
-- [ ] Update toy optimizer script to include merge callback example.
+- [x] Port config additions to `go-go-gepa/pkg/optimizer/gepa/config.go`:
+- [x] `MergeProbability`, `MergeSystemPrompt`, `MergePromptTemplate`, `OptimizableKeys`, `ComponentSelector`.
+- [x] Port optimizer structural additions to `go-go-gepa/pkg/optimizer/gepa/optimizer.go`:
+- [x] `MergeInput`, `MergeFunc`, `SetMergeFunc`, dual-parent lineage metadata, component selector machinery.
+- [x] Port merge prompt/template + reflector merge support to `go-go-gepa/pkg/optimizer/gepa/format.go` and `go-go-gepa/pkg/optimizer/gepa/reflector.go`.
+- [x] Port runner flag surface and seed-candidate map support to `go-go-gepa/cmd/gepa-runner/main.go` and `go-go-gepa/cmd/gepa-runner/dataset.go`.
+- [x] Port optional plugin merge callback support in `go-go-gepa/cmd/gepa-runner/plugin_loader.go`.
+- [x] Update toy optimizer script to include merge callback example.
 
 ## Phase 2: Hardening and Test Coverage
 

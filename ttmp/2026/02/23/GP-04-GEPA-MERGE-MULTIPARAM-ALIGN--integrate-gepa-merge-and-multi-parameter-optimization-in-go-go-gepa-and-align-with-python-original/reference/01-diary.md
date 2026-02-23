@@ -12,36 +12,49 @@ DocType: reference
 Intent: long-term
 Owners: []
 RelatedFiles:
-    - Path: gepa/src/gepa/core/engine.py
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/dataset.go
+      Note: Phase 1 seed-candidate file parsing
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/main.go
+      Note: Current runner baseline and integration target for new flags and merge behavior
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/plugin_loader.go
+      Note: Phase 1 optional plugin merge callback wiring
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js
+      Note: Phase 1 toy merge callback example
+    - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/config.go
+      Note: Phase 1 config defaults and merge/multi-param knobs
+    - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/format.go
+      Note: Phase 1 merge template and per-key side-info formatting
+    - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/optimizer.go
+      Note: Current go-go-gepa optimizer baseline analyzed against upstream and Python
+    - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/reflector.go
+      Note: Phase 1 reflector merge inference path
+    - Path: ../../../../../../../imported/geppetto-main/cmd/gepa-runner/main.go
+      Note: Upstream runner flag and seed-candidate support analyzed for porting
+    - Path: ../../../../../../../imported/geppetto-main/pkg/optimizer/gepa/optimizer.go
+      Note: Upstream merge/multi-param implementation analyzed for integration
+    - Path: src/gepa/core/engine.py
       Note: Python merge invocation/acceptance loop ordering
-    - Path: gepa/src/gepa/optimize_anything.py
+    - Path: src/gepa/optimize_anything.py
       Note: Python reference API and config architecture
-    - Path: gepa/src/gepa/proposer/merge.py
+    - Path: src/gepa/proposer/merge.py
       Note: Python merge proposer scheduling and acceptance behavior
-    - Path: gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/analysis/01-merge-multi-param-integration-and-python-gepa-alignment-study.md
+    - Path: ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/analysis/01-merge-multi-param-integration-and-python-gepa-alignment-study.md
       Note: Main in-depth alignment and integration study document
-    - Path: gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/changelog.md
+    - Path: ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/changelog.md
       Note: Diary and changelog are kept synchronized
-    - Path: gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/scripts/01-collect-alignment-artifacts.sh
+    - Path: ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/scripts/01-collect-alignment-artifacts.sh
       Note: |-
         Reproducible artifact collection script
         Diary references reproducible artifact generation workflow
-    - Path: gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/tasks.md
+    - Path: ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/tasks.md
       Note: Diary step outcomes map to task progression
-    - Path: go-go-gepa/cmd/gepa-runner/main.go
-      Note: Current runner baseline and integration target for new flags and merge behavior
-    - Path: go-go-gepa/pkg/optimizer/gepa/optimizer.go
-      Note: Current go-go-gepa optimizer baseline analyzed against upstream and Python
-    - Path: imported/geppetto-main/cmd/gepa-runner/main.go
-      Note: Upstream runner flag and seed-candidate support analyzed for porting
-    - Path: imported/geppetto-main/pkg/optimizer/gepa/optimizer.go
-      Note: Upstream merge/multi-param implementation analyzed for integration
 ExternalSources: []
 Summary: Step-by-step diary for GP-04 research and planning work on merge/multi-param integration and Python GEPA alignment.
 LastUpdated: 2026-02-23T11:12:00-05:00
 WhatFor: Preserve a reproducible narrative of analysis decisions, commands, and outcomes.
 WhenToUse: Use when reviewing the research process or resuming implementation work from the study.
 ---
+
 
 
 # Diary
@@ -336,3 +349,112 @@ I then synchronized `tasks.md` and `changelog.md` to reflect completion of the u
 - Verified remote location:
   - Directory: `/ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN`
   - File: `01-merge-multi-param-integration-and-python-gepa-alignment-study`
+
+## Step 5: Execute Phase 1 implementation in go-go-gepa
+
+This step moved from planning to implementation and applied the full Phase 1 scope in `go-go-gepa`: optimizer config and core merge/multi-param behavior, reflector/format support, runner flag surface for seed-candidates, plugin merge callback wiring, and the toy plugin merge example.
+
+I intentionally kept the existing stagnation guard in the optimizer loop (present in the current Go port) while layering merge/multi-param functionality, because this guard prevents a known cache-only spin condition when mutations do not change candidate text.
+
+### Prompt Context
+
+**User prompt (verbatim):** "go ahead."
+
+**Assistant interpretation:** Start executing the Phase 1 tasks immediately and track progress through commits and diary updates.
+
+**Inferred user intent:** Convert the prior analysis into concrete, validated code changes with traceable delivery artifacts.
+
+**Commit (code):** `e8d8b14` — "feat(gepa): port merge and multi-param optimizer flow"
+
+### What I did
+
+- Ported config fields/defaults in:
+  - `go-go-gepa/pkg/optimizer/gepa/config.go`
+- Added merge prompt/template and key-scoped side-info formatting in:
+  - `go-go-gepa/pkg/optimizer/gepa/format.go`
+- Added reflector merge path and improved fenced-block extraction in:
+  - `go-go-gepa/pkg/optimizer/gepa/reflector.go`
+- Ported optimizer merge + multi-param architecture in:
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer.go`
+  - Added `MergeInput`, `MergeFunc`, `SetMergeFunc`
+  - Added dual-parent lineage (`Parent2ID`), operation metadata, updated keys
+  - Added component selection (`round_robin`/`all`) and system-aware merge baseline
+- Added seed-candidate support and merge/multi-param CLI flags in:
+  - `go-go-gepa/cmd/gepa-runner/main.go`
+  - `go-go-gepa/cmd/gepa-runner/dataset.go`
+- Added optional plugin merge callback wiring and robust merge-output decoding in:
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+- Updated example plugin with `merge(...)` callback:
+  - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+
+### Why
+
+- These changes complete all scoped Phase 1 tasks in the ticket and establish functional parity with the imported merge/multi-param branch while preserving local hardening improvements.
+
+### What worked
+
+- All targeted code paths compiled and tests passed after fixes:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./pkg/optimizer/gepa -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./cmd/gepa-runner -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+- Phase 1 task checklist is now fully checked in ticket `tasks.md`.
+
+### What didn't work
+
+- Initial compile failed in `format.go` due duplicate type-switch cases:
+  - Error: `duplicate case map[string]interface{} in type switch`
+  - Root cause: `map[string]any` and `map[string]interface{}` are aliases in Go.
+  - Fix: removed redundant case.
+- Initial tests failed in `reflector.go` due fenced extraction behavior:
+  - Failure: first token in plain fences was dropped (treated as language tag).
+  - Fix: adjusted regex to only treat language tag as such when followed by newline.
+
+### What I learned
+
+- The imported merge/multi-param branch required normalization for Go type-switch aliasing and fenced-block parsing edge cases before it could be integrated safely.
+- Preserving local safeguards (stagnation guard) is important when upstream feature branches are functionality-focused but less defensive.
+
+### What was tricky to build
+
+- The hardest part was combining three concerns without regression:
+  - multi-param component scheduling,
+  - optional merge callback extensibility,
+  - and legacy single-prompt ergonomics.
+- The implementation needed to keep old behavior working for prompt-only users while exposing richer candidate-map semantics for advanced plugins.
+
+### What warrants a second pair of eyes
+
+- Merge acceptance baseline logic (`max(parentA,parentB)` comparison on batch stats) in `optimizer.go`.
+- Plugin merge output decoding permissiveness in `plugin_loader.go` (accepted key variants and error surfaces).
+- Run recorder semantics when seed candidates do not include `prompt` (we serialize fallback text for hashing).
+
+### What should be done in the future
+
+- Proceed to Phase 2 hardening tasks:
+  - dedicated tests for merge acceptance behavior,
+  - component selector coverage (`round_robin` vs `all`),
+  - seed-candidate parsing edge-case tests,
+  - plugin merge callback decoding tests.
+
+### Code review instructions
+
+- Start with optimizer core:
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer.go`
+- Then verify supporting contracts:
+  - `go-go-gepa/pkg/optimizer/gepa/config.go`
+  - `go-go-gepa/pkg/optimizer/gepa/format.go`
+  - `go-go-gepa/pkg/optimizer/gepa/reflector.go`
+- Then inspect CLI/plugin integration:
+  - `go-go-gepa/cmd/gepa-runner/main.go`
+  - `go-go-gepa/cmd/gepa-runner/dataset.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+  - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+
+### Technical details
+
+- Commit:
+  - `go-go-gepa`: `e8d8b14`
+- Validation commands:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./pkg/optimizer/gepa -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./cmd/gepa-runner -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
