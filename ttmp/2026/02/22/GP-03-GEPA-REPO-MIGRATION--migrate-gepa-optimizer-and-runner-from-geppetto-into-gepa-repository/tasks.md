@@ -38,11 +38,11 @@
 
 - [x] Replace scaffold README TODO with real optimize/eval usage and architecture notes.
 - [x] Add migration verification artifacts under new ticket `sources/` (test/build outputs).
-- [ ] Commit extracted GEPA module and moved tickets in `gepa` repo.
+- [x] Commit extracted GEPA module and moved tickets in `gepa` repo.
 
 ### F. Delivery and publication
 
-- [ ] Upload migration plan document to reMarkable.
-- [ ] Record upload path/receipt in ticket changelog.
-- [ ] Write diary entries for each completed task batch with commit hashes.
-- [ ] Mark all remaining tasks complete.
+- [x] Upload migration plan document to reMarkable.
+- [x] Record upload path/receipt in ticket changelog.
+- [x] Write diary entries for each completed task batch with commit hashes.
+- [x] Mark all remaining tasks complete.

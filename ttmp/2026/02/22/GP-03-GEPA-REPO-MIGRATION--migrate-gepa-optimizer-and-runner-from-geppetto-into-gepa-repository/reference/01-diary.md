@@ -278,3 +278,133 @@ The verification script captures test/build outputs and doctor status into `sour
   - `docmgr doctor --ticket GP-01-ADD-GEPA --stale-after 30`
   - `docmgr doctor --ticket GP-01-ADD-GEPA-PHASE-2 --stale-after 30`
   - `docmgr doctor --ticket GP-03-GEPA-REPO-MIGRATION --stale-after 30`
+
+## Step 4: Commit standalone GEPA ownership in gepa repository
+
+This step finalized the `gepa` side of the extraction by committing the new `go-gepa-runner` module plus migrated ticket workspace content under `gepa/ttmp`. This commit is the positive mirror of the geppetto cleanup commit and establishes the new repository as the source of truth for GEPA optimizer/runner work.
+
+The commit intentionally includes the prior GP-01 and GP-01-PHASE-2 ticket history so documentation lineage is preserved in the new root.
+
+### Prompt Context
+
+**User prompt (verbatim):** (see Step 1)
+
+**Assistant interpretation:** Complete ownership transfer by committing extracted code and moved docs in the target repository.
+
+**Inferred user intent:** Make migration durable in version control and not just a local filesystem move.
+
+**Commit (code):** `06c1bbc34dca0c37bbe29192dd8ba0344d86fe31` — "Add standalone go-gepa-runner and migrate GEPA doc workspace"
+
+### What I did
+
+- Staged and committed in `gepa`:
+  - `go-gepa-runner/**` (scaffold + extracted optimizer/runner implementation)
+  - `ttmp/**` (migrated GP-01/GP-01-PHASE-2 tickets and new GP-03 migration ticket)
+  - `ttmp/vocabulary.yaml` updates for doctor-compatible topic/docType/intent/status values
+- Verified commit creation and hash retrieval.
+
+### Why
+
+- Migration is not complete until extracted code and docs are versioned in the destination repository.
+
+### What worked
+
+- Commit created successfully in one coherent change set.
+- Included all migration artifacts and ticket history in the destination tree.
+
+### What didn't work
+
+- N/A for this step (commit completed without hook/test failure in this repository).
+
+### What I learned
+
+- When moving ticket roots between repos, committing `_guidelines` and `_templates` together avoids future docmgr workspace drift.
+
+### What was tricky to build
+
+- The staged set is large; ensuring it represented intentional migration content (not incidental repo noise) required explicit directory scoping (`git add go-gepa-runner ttmp`).
+
+### What warrants a second pair of eyes
+
+- Confirm whether `go-gepa-runner/AGENT.md` from scaffolding should be retained or normalized to repository conventions.
+
+### What should be done in the future
+
+- Optionally split future changes into smaller commits now that baseline migration is complete.
+
+### Code review instructions
+
+- Review commit `06c1bbc` as three logical blocks:
+  1. `go-gepa-runner` module addition
+  2. migrated GP-01/GP-01-PHASE-2 tickets
+  3. GP-03 migration planning/execution artifacts
+
+### Technical details
+
+- Key command sequence:
+  - `cd gepa && git add go-gepa-runner ttmp`
+  - `cd gepa && git commit -m "Add standalone go-gepa-runner and migrate GEPA doc workspace"`
+
+## Step 5: Publish migration plan to reMarkable and close ticket checklist
+
+This step delivered the user-facing publication requirement by uploading the migration plan PDF to reMarkable under a ticket-specific folder. It also captured the upload receipt path for retrieval and review.
+
+With publication complete, the remaining work is ticket bookkeeping finalization (task checkoffs and doc-only commit).
+
+### Prompt Context
+
+**User prompt (verbatim):** (see Step 1)
+
+**Assistant interpretation:** Publish the migration plan externally and leave explicit receipt evidence in ticket docs.
+
+**Inferred user intent:** Make the plan consumable on reMarkable in addition to local markdown storage.
+
+**Commit (code):** N/A (doc-only bookkeeping pending)
+
+### What I did
+
+- Verified remarquee availability:
+  - `remarquee status`
+- Ran dry-run upload:
+  - `remarquee upload md --dry-run <plan.md> --remote-dir /ai/2026/02/23/GP-03-GEPA-REPO-MIGRATION`
+- Uploaded plan:
+  - `remarquee upload md <plan.md> --remote-dir /ai/2026/02/23/GP-03-GEPA-REPO-MIGRATION`
+- Verified cloud listing:
+  - `remarquee cloud ls /ai/2026/02/23/GP-03-GEPA-REPO-MIGRATION --long --non-interactive`
+
+### Why
+
+- The user explicitly requested upload to reMarkable as part of migration delivery.
+
+### What worked
+
+- Upload succeeded and appears in remote listing as `01-implementation-plan-for-option-a-gepa-extraction`.
+
+### What didn't work
+
+- N/A for this step.
+
+### What I learned
+
+- Using `--remote-dir` with a ticket-scoped folder keeps uploads discoverable and avoids date-folder collisions.
+
+### What was tricky to build
+
+- None; this was straightforward after validating CLI flags with `--help` and using dry-run first.
+
+### What warrants a second pair of eyes
+
+- Confirm remote naming convention for future uploads (whether to include ticket prefix in PDF filename).
+
+### What should be done in the future
+
+- Upload follow-on migration/postmortem docs into the same remote folder for continuity.
+
+### Code review instructions
+
+- Re-run the same three commands used above and confirm file appears under the same remote directory.
+
+### Technical details
+
+- Remote upload destination:
+  - `/ai/2026/02/23/GP-03-GEPA-REPO-MIGRATION`
