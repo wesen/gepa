@@ -761,3 +761,76 @@ I implemented three extension layers together so they compose cleanly: merge sch
 - Validation commands:
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint`
+
+## Step 9: Publish dedicated Phase 3 addendum and upload
+
+After completing code and task checklists, I added a dedicated Phase 3 report so the optional-alignment work has its own reader-friendly artifact, separate from the larger phase 1-2 implementation report and long-form study.
+
+This keeps the ticket easier to navigate: one deep study, one implementation report for core delivery, and one addendum covering advanced extension hooks and scheduling behavior.
+
+### Prompt Context
+
+**User prompt (verbatim):** (see Step 5)
+
+**Assistant interpretation:** Continue to final delivery polish and maintain documentation/upload hygiene.
+
+**Inferred user intent:** Ensure each major implementation slice has a clear consumable document and reMarkable copy.
+
+**Commit (code):** N/A (documentation and upload stage)
+
+### What I did
+
+- Added:
+  - `analysis/03-phase-3-alignment-extensions-report.md`
+- Uploaded report to reMarkable:
+  - `remarquee upload md .../analysis/03-phase-3-alignment-extensions-report.md --remote-dir /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --non-interactive`
+- Verified folder contents:
+  - `remarquee cloud ls /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --long --non-interactive`
+- Updated ticket changelog with report + upload receipt.
+
+### Why
+
+- A focused Phase 3 report makes it easier for reviewers to understand advanced behavior additions without re-reading the whole implementation history.
+
+### What worked
+
+- Upload succeeded and folder now includes all three GP-04 artifacts:
+  - `01-merge-multi-param-integration-and-python-gepa-alignment-study`
+  - `02-phase-1-2-implementation-report`
+  - `03-phase-3-alignment-extensions-report`
+
+### What didn't work
+
+- A filtered grep listing immediately after upload returned no match.
+- Resolution: ran full folder listing; new file was present (likely short propagation delay).
+
+### What I learned
+
+- Immediate post-upload filtered listing can be misleading; a full folder listing is the safest verification method.
+
+### What was tricky to build
+
+- The challenge was keeping the addendum concise while still concrete enough to be actionable for implementers (flags, hooks, behavior modes, validation).
+
+### What warrants a second pair of eyes
+
+- Confirm addendum scope is aligned with team documentation granularity conventions.
+
+### What should be done in the future
+
+- N/A
+
+### Code review instructions
+
+- Review new addendum:
+  - `analysis/03-phase-3-alignment-extensions-report.md`
+- Verify upload evidence in:
+  - `changelog.md`
+  - reMarkable directory `/ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN`
+
+### Technical details
+
+- Upload command:
+  - `remarquee upload md /home/manuel/workspaces/2026-02-22/add-gepa-optimizer/gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/analysis/03-phase-3-alignment-extensions-report.md --remote-dir /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --non-interactive`
+- Verification command:
+  - `remarquee cloud ls /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --long --non-interactive`
