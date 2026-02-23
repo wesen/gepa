@@ -29,6 +29,8 @@
 - [x] Add optimizer tests for round-robin and all-components update modes.
 - [x] Add plugin loader tests for merge callback detection/output decoding.
 - [x] Add dataset loader tests for seed-candidate JSON/YAML parsing and error paths.
+- [x] Add smoke test coverage that loads packaged example scripts and validates optional hook exposure.
+- [x] Decouple example script contract helper from `require("geppetto/plugins")` for compatibility with released Geppetto versions.
 - [x] Run `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` in `go-go-gepa`.
 - [x] Run `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint` in `go-go-gepa`.
 

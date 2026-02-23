@@ -30,6 +30,10 @@ RelatedFiles:
       Note: |-
         Phase 2 merge callback output decoding coverage
         Phase 3 plugin hook and decode coverage
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/script_examples_smoke_test.go
+      Note: Step 12 smoke harness for packaged example scripts
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_plugin_contract.js
+      Note: Step 12 local plugin descriptor helper for released geppetto compatibility
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_optimizer_common.js
       Note: Step 11 shared JS helper library
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/multi_param_math_optimizer.js
@@ -76,7 +80,7 @@ RelatedFiles:
       Note: Diary step outcomes map to task progression
 ExternalSources: []
 Summary: Step-by-step diary for GP-04 research and planning work on merge/multi-param integration and Python GEPA alignment.
-LastUpdated: 2026-02-23T11:12:00-05:00
+LastUpdated: 2026-02-23T12:20:00-05:00
 WhatFor: Preserve a reproducible narrative of analysis decisions, commands, and outcomes.
 WhenToUse: Use when reviewing the research process or resuming implementation work from the study.
 ---
@@ -996,3 +1000,105 @@ The intent was to reduce copy-pasted glue code across examples and provide immed
   - `go-go-gepa`: `ae31a31`
 - Validation command:
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+
+## Step 12: Add script smoke harness and fix plugin-helper compatibility
+
+After the script example expansion, I implemented the follow-up smoke harness the user approved and uncovered a runtime compatibility bug: packaged scripts were importing `require("geppetto/plugins")`, but `go-go-gepa` currently depends on released `geppetto v0.9.1` when run with `GOWORK=off`, and that release does not expose the plugins helper module.
+
+I fixed this by introducing a local script-level contract helper (`gepa_plugin_contract.js`) and refactoring all bundled example scripts to use it. This preserved the descriptor ergonomics while removing dependence on unreleased module exports. I then added a dedicated smoke test that loads each shipped script through the real plugin loader and validates metadata, hook presence, and dataset availability.
+
+### Prompt Context
+
+**User prompt (verbatim):** "yes please"
+
+**Assistant interpretation:** Proceed with the proposed smoke harness and wire it into the existing example/plugin setup.
+
+**Inferred user intent:** Convert the script examples into a tested, reliable surface rather than documentation-only samples.
+
+**Commit (code):** `fe476f8` — "test(gepa-runner): smoke-test example scripts and decouple plugin helper"
+
+### What I did
+
+- Added smoke test:
+  - `go-go-gepa/cmd/gepa-runner/script_examples_smoke_test.go`
+  - Loads all packaged scripts via `newJSRuntime` + `loadOptimizerPlugin`.
+  - Validates:
+    - plugin metadata is non-empty
+    - optional hooks (`merge`, `initialCandidate`, `selectComponents`, `componentSideInfo`) match expected availability
+    - dataset returns with expected minimum size
+- Added local plugin contract helper:
+  - `go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_plugin_contract.js`
+  - Exposes `OPTIMIZER_PLUGIN_API_VERSION` and `defineOptimizerPlugin(...)` validation wrapper.
+- Refactored bundled scripts to import local helper:
+  - `smoke_noop_optimizer.js`
+  - `toy_math_optimizer.js`
+  - `multi_param_math_optimizer.js`
+  - `seedless_heuristic_merge_optimizer.js`
+  - `optimize_anything_style_optimizer.js`
+- Kept loader fallback hardening in:
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+  - Fallbacks now include base script names with and without `.js` extension.
+- Updated docs:
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+  - `go-go-gepa/README.md`
+
+### Why
+
+- The shipped examples should execute in the same dependency mode used by tests and CI (`GOWORK=off`) without requiring unreleased geppetto internals.
+- Smoke tests are the fastest way to ensure script packaging and plugin hook contracts do not silently regress.
+
+### What worked
+
+- Focused smoke test passed:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./cmd/gepa-runner -run TestExampleScriptsLoadAndExposeExpectedHooks -count=1 -v`
+- Full test suite passed:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+- Manual runner check passed:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go run ./cmd/gepa-runner eval --script ./cmd/gepa-runner/scripts/smoke_noop_optimizer.js --prompt ok`
+
+### What didn't work
+
+- Running tests without `GOWORK=off` failed due workspace Go version mismatch:
+  - `go: module ../glazed listed in go.work file requires go >= 1.25.6, but go.work lists go 1.23`
+- Initial smoke harness attempt failed for all scripts with:
+  - `loadOptimizerPlugin failed: plugin loader: require script module: Invalid module`
+- Root cause:
+  - `require("geppetto/plugins")` is unavailable in released `geppetto v0.9.1` used by `go-go-gepa` under `GOWORK=off`.
+
+### What I learned
+
+- Example scripts should avoid depending on bleeding-edge module exports unless the runner repo pins a release that guarantees those exports.
+- A local plugin-contract shim is a practical compatibility layer that keeps script ergonomics stable across geppetto versions.
+
+### What was tricky to build
+
+- The failure surfaced as generic `Invalid module` from goja require resolution, which initially looked like path resolution. The actual issue was nested module import (`geppetto/plugins`) inside scripts, not script path loading itself.
+- To isolate this, I validated the same code path via real CLI execution (`go run ./cmd/gepa-runner eval`) and confirmed the error reproduced outside tests.
+
+### What warrants a second pair of eyes
+
+- Review whether plugin-loader fallback behavior in `plugin_loader.go` should stay as-is or be covered by a dedicated unit test to prevent accidental broadening of import semantics.
+
+### What should be done in the future
+
+- Optional: add one tiny integration test that executes `gepa-runner eval` against `smoke_noop_optimizer.js` through the CLI entrypoint (subprocess test) for end-to-end coverage of command wiring.
+
+### Code review instructions
+
+- Start with compatibility shim and script updates:
+  - `go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_plugin_contract.js`
+  - `go-go-gepa/cmd/gepa-runner/scripts/*.js`
+- Review smoke harness:
+  - `go-go-gepa/cmd/gepa-runner/script_examples_smoke_test.go`
+- Review loader fallback hardening:
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+- Confirm docs:
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+  - `go-go-gepa/README.md`
+
+### Technical details
+
+- Commands used:
+  - `cd go-go-gepa && GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./cmd/gepa-runner -run TestExampleScriptsLoadAndExposeExpectedHooks -count=1 -v`
+  - `cd go-go-gepa && GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+  - `cd go-go-gepa && GOWORK=off GOTOOLCHAIN=go1.25.7 go run ./cmd/gepa-runner eval --script ./cmd/gepa-runner/scripts/smoke_noop_optimizer.js --prompt ok`

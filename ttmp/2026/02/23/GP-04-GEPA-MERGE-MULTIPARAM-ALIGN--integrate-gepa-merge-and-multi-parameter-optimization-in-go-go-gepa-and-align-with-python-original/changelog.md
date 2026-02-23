@@ -79,3 +79,18 @@
     - `go-go-gepa/cmd/gepa-runner/README.md`
 - Validation for script/doc update:
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` passed.
+- Added script example smoke harness and fixed plugin-helper compatibility in `go-go-gepa` (commit `fe476f8`):
+  - Added smoke test:
+    - `go-go-gepa/cmd/gepa-runner/script_examples_smoke_test.go`
+  - Added local plugin contract helper for scripts:
+    - `go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_plugin_contract.js`
+  - Updated all bundled example scripts to use local contract helper instead of `require("geppetto/plugins")`.
+  - Hardened plugin script loading fallback in:
+    - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+  - Updated docs:
+    - `go-go-gepa/cmd/gepa-runner/README.md`
+    - `go-go-gepa/README.md`
+- Validation after smoke/compatibility update:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./cmd/gepa-runner -run TestExampleScriptsLoadAndExposeExpectedHooks -count=1 -v` passed.
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` passed.
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go run ./cmd/gepa-runner eval --script ./cmd/gepa-runner/scripts/smoke_noop_optimizer.js --prompt ok` passed.
