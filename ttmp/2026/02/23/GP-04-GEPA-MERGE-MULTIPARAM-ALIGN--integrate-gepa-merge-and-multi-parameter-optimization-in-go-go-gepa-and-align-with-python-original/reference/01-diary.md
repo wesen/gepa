@@ -12,6 +12,8 @@ DocType: reference
 Intent: long-term
 Owners: []
 RelatedFiles:
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/README.md
+      Note: Step 10 user-facing contract documentation update
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/dataset.go
       Note: Phase 1 seed-candidate file parsing
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/dataset_test.go
@@ -70,6 +72,7 @@ LastUpdated: 2026-02-23T11:12:00-05:00
 WhatFor: Preserve a reproducible narrative of analysis decisions, commands, and outcomes.
 WhenToUse: Use when reviewing the research process or resuming implementation work from the study.
 ---
+
 
 
 
@@ -834,3 +837,70 @@ This keeps the ticket easier to navigate: one deep study, one implementation rep
   - `remarquee upload md /home/manuel/workspaces/2026-02-22/add-gepa-optimizer/gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/analysis/03-phase-3-alignment-extensions-report.md --remote-dir /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --non-interactive`
 - Verification command:
   - `remarquee cloud ls /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --long --non-interactive`
+
+## Step 10: Update runner README with final Phase 3 contract
+
+This step updated `gepa-runner` user-facing documentation to match the code-level Phase 3 additions. The goal was to avoid hidden features by documenting all newly exposed flags and plugin extension hooks in one place.
+
+The updated README now explains seedless mode, merge scheduler knobs, event output, multi-param usage, and the expanded JS plugin contract with recognized hook aliases and expected input/output shapes.
+
+### Prompt Context
+
+**User prompt (verbatim):** "update it."
+
+**Assistant interpretation:** Update the `gepa-runner` README to cover the new Phase 3 runtime/plugin capabilities.
+
+**Inferred user intent:** Make the new implementation usable by other developers without reading source code.
+
+**Commit (code):** `8e2a889` — "docs(gepa-runner): document phase-3 hooks and scheduler flags"
+
+### What I did
+
+- Rewrote:
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+- Added documentation for:
+  - `--merge-scheduler`, `--max-merges-due`, `--seedless`, `--show-events`
+  - multi-parameter seed candidate examples
+  - plugin hooks: `initialCandidate`, `selectComponents`, `componentSideInfo`, `merge`
+  - merge-output decoding behavior and event stream format examples
+
+### Why
+
+- The feature surface has grown beyond the original README; without docs, operational adoption would require source spelunking and trial/error.
+
+### What worked
+
+- README now matches current CLI/plugin behavior and includes concrete command snippets.
+
+### What didn't work
+
+- N/A
+
+### What I learned
+
+- Capturing hook aliases and decode rules explicitly in docs prevents subtle plugin contract mismatches.
+
+### What was tricky to build
+
+- The main challenge was balancing completeness with readability; plugin contracts can become noisy unless grouped by required/optional hooks and accompanied by short examples.
+
+### What warrants a second pair of eyes
+
+- Validate wording of hook return-shape rules against any internal conventions for strictness and backward compatibility policy.
+
+### What should be done in the future
+
+- Optional: mirror README contract snippets into CLI help pages if command-help discoverability becomes a priority.
+
+### Code review instructions
+
+- Review:
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+- Cross-check with implementation:
+  - `go-go-gepa/cmd/gepa-runner/main.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+
+### Technical details
+
+- Commit:
+  - `go-go-gepa`: `8e2a889`

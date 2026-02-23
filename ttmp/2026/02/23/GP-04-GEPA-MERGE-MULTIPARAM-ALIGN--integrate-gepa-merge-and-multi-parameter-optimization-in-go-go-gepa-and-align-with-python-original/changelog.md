@@ -64,3 +64,6 @@
 - Uploaded Phase 3 report to reMarkable:
   - Remote directory: `/ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN`
   - Remote file: `03-phase-3-alignment-extensions-report`
+- Updated runner documentation for Phase 3 feature surface (commit `8e2a889`):
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+  - Added full flag docs for scheduler/seedless/events and full JS plugin extension hook contract.
