@@ -67,3 +67,15 @@
 - Updated runner documentation for Phase 3 feature surface (commit `8e2a889`):
   - `go-go-gepa/cmd/gepa-runner/README.md`
   - Added full flag docs for scheduler/seedless/events and full JS plugin extension hook contract.
+- Added tailored Phase 3 example plugins and shared script library (commit `ae31a31`):
+  - Shared helper module:
+    - `go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_optimizer_common.js`
+  - New examples:
+    - `go-go-gepa/cmd/gepa-runner/scripts/multi_param_math_optimizer.js`
+    - `go-go-gepa/cmd/gepa-runner/scripts/seedless_heuristic_merge_optimizer.js`
+    - `go-go-gepa/cmd/gepa-runner/scripts/optimize_anything_style_optimizer.js`
+  - Refactored:
+    - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+    - `go-go-gepa/cmd/gepa-runner/README.md`
+- Validation for script/doc update:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` passed.

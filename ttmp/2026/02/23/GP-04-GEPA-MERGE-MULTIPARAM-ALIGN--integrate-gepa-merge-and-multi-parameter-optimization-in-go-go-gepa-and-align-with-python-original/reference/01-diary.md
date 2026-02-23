@@ -30,6 +30,14 @@ RelatedFiles:
       Note: |-
         Phase 2 merge callback output decoding coverage
         Phase 3 plugin hook and decode coverage
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_optimizer_common.js
+      Note: Step 11 shared JS helper library
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/multi_param_math_optimizer.js
+      Note: Step 11 multi-param tailored example
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/optimize_anything_style_optimizer.js
+      Note: Step 11 optimize-anything-style adapter example
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/seedless_heuristic_merge_optimizer.js
+      Note: Step 11 seedless and heuristic merge example
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js
       Note: Phase 1 toy merge callback example
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/config.go
@@ -72,6 +80,7 @@ LastUpdated: 2026-02-23T11:12:00-05:00
 WhatFor: Preserve a reproducible narrative of analysis decisions, commands, and outcomes.
 WhenToUse: Use when reviewing the research process or resuming implementation work from the study.
 ---
+
 
 
 
@@ -904,3 +913,86 @@ The updated README now explains seedless mode, merge scheduler knobs, event outp
 
 - Commit:
   - `go-go-gepa`: `8e2a889`
+
+## Step 11: Add tailored example scripts and shared script library
+
+This step added practical example plugins specifically targeting the new Phase 3 feature surface and refactored reusable JS runtime/prompt helpers into a shared library module under `scripts/lib`, following the same relative-require style used in cozo runner script setups.
+
+The intent was to reduce copy-pasted glue code across examples and provide immediately runnable templates for multi-param optimization, seedless initialization, and optimize-anything-style component adapters.
+
+### Prompt Context
+
+**User prompt (verbatim):** "write some more tailored example scripts that tackle the new features, potentially examples from gepa/ that are adapted. Also refactor common used features into a lib script. (potentially see cozodb's setup on how to require things)."
+
+**Assistant interpretation:** Add new JS example plugins that explicitly use Phase 3 capabilities, and extract common script logic into a reusable local library module imported via relative `require(...)`.
+
+**Inferred user intent:** Improve developer onboarding and experimentation velocity by turning advanced capabilities into concrete script templates.
+
+**Commit (code):** `ae31a31` — "feat(gepa-runner/scripts): add shared helper lib and advanced examples"
+
+### What I did
+
+- Added shared script helper module:
+  - `go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_optimizer_common.js`
+  - Includes common inference/session helpers, merge prompt helper, exact-match scoring helper, candidate text handling.
+- Refactored existing toy plugin to use shared helper:
+  - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+- Added new tailored examples:
+  - `go-go-gepa/cmd/gepa-runner/scripts/multi_param_math_optimizer.js`
+    - multi-key candidate, component-aware feedback/trace, selectComponents + componentSideInfo + merge
+  - `go-go-gepa/cmd/gepa-runner/scripts/seedless_heuristic_merge_optimizer.js`
+    - explicit `initialCandidate()` seedless flow and non-LLM heuristic merge
+  - `go-go-gepa/cmd/gepa-runner/scripts/optimize_anything_style_optimizer.js`
+    - component metadata adapter style, multi-objective scoring, component hooks
+- Updated README script section:
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+
+### Why
+
+- The new runtime features are easier to adopt when represented as focused scripts rather than only API documentation.
+- Shared helper module eliminates repetitive engine/session boilerplate and keeps examples consistent.
+
+### What worked
+
+- All script/doc changes committed cleanly.
+- Runner package regression check remained green:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+
+### What didn't work
+
+- N/A
+
+### What I learned
+
+- Relative `require(\"./lib/...\" )` structure is straightforward in the current runner setup and mirrors the successful cozo script organization pattern.
+
+### What was tricky to build
+
+- Balancing example complexity: enough detail to demonstrate hooks clearly, without creating brittle task-specific examples that are hard to adapt.
+
+### What warrants a second pair of eyes
+
+- Review helper API boundaries in `gepa_optimizer_common.js` to ensure we do not accidentally encode overly task-specific assumptions into the shared library.
+
+### What should be done in the future
+
+- Optional: add one smoke test script that validates these example files load under the goja runtime in CI.
+
+### Code review instructions
+
+- Start with shared helper:
+  - `go-go-gepa/cmd/gepa-runner/scripts/lib/gepa_optimizer_common.js`
+- Then review new examples:
+  - `go-go-gepa/cmd/gepa-runner/scripts/multi_param_math_optimizer.js`
+  - `go-go-gepa/cmd/gepa-runner/scripts/seedless_heuristic_merge_optimizer.js`
+  - `go-go-gepa/cmd/gepa-runner/scripts/optimize_anything_style_optimizer.js`
+- Then confirm refactor + docs:
+  - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+  - `go-go-gepa/cmd/gepa-runner/README.md`
+
+### Technical details
+
+- Commit:
+  - `go-go-gepa`: `ae31a31`
+- Validation command:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
