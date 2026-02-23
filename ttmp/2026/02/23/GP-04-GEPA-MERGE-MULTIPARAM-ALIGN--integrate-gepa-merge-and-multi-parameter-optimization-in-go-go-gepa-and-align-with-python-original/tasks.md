@@ -24,13 +24,13 @@
 
 ## Phase 2: Hardening and Test Coverage
 
-- [ ] Add/extend unit tests for config defaults and selector behavior.
-- [ ] Add optimizer tests for merge acceptance baseline (child vs max(parentA,parentB)).
-- [ ] Add optimizer tests for round-robin and all-components update modes.
-- [ ] Add plugin loader tests for merge callback detection/output decoding.
-- [ ] Add dataset loader tests for seed-candidate JSON/YAML parsing and error paths.
-- [ ] Run `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` in `go-go-gepa`.
-- [ ] Run `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint` in `go-go-gepa`.
+- [x] Add/extend unit tests for config defaults and selector behavior.
+- [x] Add optimizer tests for merge acceptance baseline (child vs max(parentA,parentB)).
+- [x] Add optimizer tests for round-robin and all-components update modes.
+- [x] Add plugin loader tests for merge callback detection/output decoding.
+- [x] Add dataset loader tests for seed-candidate JSON/YAML parsing and error paths.
+- [x] Run `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` in `go-go-gepa`.
+- [x] Run `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint` in `go-go-gepa`.
 
 ## Phase 3: Python Alignment Enhancements (Optional but Recommended)
 

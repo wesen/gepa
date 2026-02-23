@@ -14,18 +14,26 @@ Owners: []
 RelatedFiles:
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/dataset.go
       Note: Phase 1 seed-candidate file parsing
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/dataset_test.go
+      Note: Phase 2 seed-candidate loader coverage
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/main.go
       Note: Current runner baseline and integration target for new flags and merge behavior
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/plugin_loader.go
       Note: Phase 1 optional plugin merge callback wiring
+    - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/plugin_loader_test.go
+      Note: Phase 2 merge callback output decoding coverage
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js
       Note: Phase 1 toy merge callback example
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/config.go
       Note: Phase 1 config defaults and merge/multi-param knobs
+    - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/config_test.go
+      Note: Phase 2 config defaults/merge knobs coverage
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/format.go
       Note: Phase 1 merge template and per-key side-info formatting
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/optimizer.go
       Note: Current go-go-gepa optimizer baseline analyzed against upstream and Python
+    - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/optimizer_test.go
+      Note: Phase 2 component selector and merge baseline acceptance coverage
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/reflector.go
       Note: Phase 1 reflector merge inference path
     - Path: ../../../../../../../imported/geppetto-main/cmd/gepa-runner/main.go
@@ -54,6 +62,7 @@ LastUpdated: 2026-02-23T11:12:00-05:00
 WhatFor: Preserve a reproducible narrative of analysis decisions, commands, and outcomes.
 WhenToUse: Use when reviewing the research process or resuming implementation work from the study.
 ---
+
 
 
 
@@ -458,3 +467,93 @@ I intentionally kept the existing stagnation guard in the optimizer loop (presen
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./pkg/optimizer/gepa -count=1`
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./cmd/gepa-runner -count=1`
   - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+
+## Step 6: Complete Phase 2 hardening and test coverage
+
+This step focused on converting the new Phase 1 behavior into stable, regression-resistant code by adding dedicated tests for component selection, merge acceptance baseline, plugin merge decoding, and seed-candidate file parsing. It also closed lint findings discovered while running the full CI-equivalent command set.
+
+I treated this as a strict quality gate before moving on to optional Phase 3 architecture enhancements: no unresolved lint issues, no flaky test assumptions, and clear test names tied to Phase 2 checklist items.
+
+### Prompt Context
+
+**User prompt (verbatim):** (see Step 5)
+
+**Assistant interpretation:** Continue executing the implementation plan and check off follow-up tasks with detailed diary records.
+
+**Inferred user intent:** Ensure the new merge/multi-param behavior is validated and maintainable, not just implemented.
+
+**Commit (code):** `e49d0c7` — "test(gepa): add phase-2 coverage for merge and multi-param paths"
+
+### What I did
+
+- Added dataset seed-candidate tests:
+  - `go-go-gepa/cmd/gepa-runner/dataset_test.go`
+  - JSON coercion checks, YAML parse checks, non-map error path checks.
+- Added plugin loader merge tests:
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader_test.go`
+  - `decodeMergeOutput` string/map/candidate-map/error paths and `HasMerge` behavior.
+- Extended optimizer/config tests:
+  - `go-go-gepa/pkg/optimizer/gepa/config_test.go`
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer_test.go`
+  - Added selector mode tests (`round_robin`, `all`) and merge baseline acceptance test against best parent.
+- Fixed lint issues surfaced by `make lint`:
+  - `go-go-gepa/cmd/gepa-runner/dataset.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+
+### Why
+
+- Phase 1 introduced non-trivial control flow and data-shape handling; without direct tests these paths are vulnerable to silent regressions during future refactors.
+
+### What worked
+
+- Full validation suite passed:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint`
+- Phase 2 checklist items are all complete in ticket `tasks.md`.
+
+### What didn't work
+
+- First `make lint` run failed with two issues:
+  - `cmd/gepa-runner/dataset.go:159:15: Error return value of f.Close is not checked (errcheck)`
+  - `cmd/gepa-runner/plugin_loader.go:443:11: ST1023 (explicit type in var declaration unnecessary)`
+- Fixes:
+  - switched to deferred close wrapper with ignored close error assignment
+  - removed explicit `json.Number` type in local declaration
+
+### What I learned
+
+- The new code paths were functionally correct, but lint/tooling constraints enforced additional precision on resource handling and style choices.
+- Small helper-level tests (`decodeMergeOutput`, `loadSeedCandidateFile`) provide high leverage and quicker debugging than full runtime integration tests for these specific cases.
+
+### What was tricky to build
+
+- Designing stable merge-baseline tests required controlling the optimization trajectory enough to create two parents with distinct scores and then validate merge rejection against the stronger parent.
+- The balance was between realism (driving `Optimize`) and determinism (avoiding random parent-selection brittleness).
+
+### What warrants a second pair of eyes
+
+- Merge baseline test assumptions in `optimizer_test.go` around deterministic behavior and candidate acceptance ordering.
+- Potentially stricter future validation for `decodeMergeOutput` accepted key aliases, depending on plugin contract tightening.
+
+### What should be done in the future
+
+- Move to Phase 3 optional architecture tasks (Python-alignment enhancements and optional callback/event surfaces), now that core implementation + hardening are complete.
+
+### Code review instructions
+
+- Start with newly added tests:
+  - `go-go-gepa/cmd/gepa-runner/dataset_test.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader_test.go`
+  - `go-go-gepa/pkg/optimizer/gepa/config_test.go`
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer_test.go`
+- Then inspect the two lint-driven runtime adjustments:
+  - `go-go-gepa/cmd/gepa-runner/dataset.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+
+### Technical details
+
+- Commit:
+  - `go-go-gepa`: `e49d0c7`
+- Validation commands:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint`
