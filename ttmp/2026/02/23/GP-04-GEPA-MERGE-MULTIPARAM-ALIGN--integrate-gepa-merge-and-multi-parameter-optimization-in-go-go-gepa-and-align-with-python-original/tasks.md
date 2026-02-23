@@ -34,10 +34,10 @@
 
 ## Phase 3: Python Alignment Enhancements (Optional but Recommended)
 
-- [ ] Design a merge scheduling policy closer to Python (`merges_due`, `last_iter_found_new_program`) without over-complicating current Go architecture.
-- [ ] Evaluate adding callback/event hooks for merge attempted/accepted/rejected observability.
-- [ ] Define JS plugin extension points inspired by `optimize_anything` adapter patterns (component-side side_info, optional component selection hooks).
-- [ ] Decide whether to add seedless initialization mode in Go runner.
+- [x] Design a merge scheduling policy closer to Python (`merges_due`, `last_iter_found_new_program`) without over-complicating current Go architecture.
+- [x] Evaluate adding callback/event hooks for merge attempted/accepted/rejected observability.
+- [x] Define JS plugin extension points inspired by `optimize_anything` adapter patterns (component-side side_info, optional component selection hooks).
+- [x] Decide whether to add seedless initialization mode in Go runner.
 
 ## Phase 4: Delivery
 

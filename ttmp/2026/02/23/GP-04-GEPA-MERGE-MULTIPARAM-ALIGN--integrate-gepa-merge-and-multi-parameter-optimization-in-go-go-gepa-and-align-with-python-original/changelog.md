@@ -44,3 +44,18 @@
 - Uploaded implementation report to reMarkable and verified folder contents:
   - Remote directory: `/ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN`
   - Remote file: `02-phase-1-2-implementation-report`
+- Implemented Phase 3 optional alignment enhancements in `go-go-gepa` (commit `d9a6e75`):
+  - Added Python-like merge scheduling mode in optimizer config/loop:
+    - `MergeScheduler=stagnation_due`, `MaxMergesDue`, internal `mergesDue` state.
+  - Added optimizer observability event hooks:
+    - `SetEventHook(...)` and merge/mutate attempted/accepted/rejected events.
+  - Added optimizer extension hooks:
+    - `SetComponentSelectorFunc(...)`
+    - `SetSideInfoFunc(...)`
+  - Added runner/plugin extension wiring:
+    - plugin hooks: `initialCandidate`, `selectComponents`, `componentSideInfo`
+    - runner flags: `--seedless`, `--merge-scheduler`, `--max-merges-due`, `--show-events`
+  - Updated toy plugin to demonstrate new optional hooks.
+- Validation after Phase 3 implementation:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1` passed.
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint` passed (0 issues).

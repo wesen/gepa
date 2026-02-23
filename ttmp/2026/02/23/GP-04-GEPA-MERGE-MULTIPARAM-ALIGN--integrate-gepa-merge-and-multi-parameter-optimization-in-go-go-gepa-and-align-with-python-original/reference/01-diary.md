@@ -17,11 +17,17 @@ RelatedFiles:
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/dataset_test.go
       Note: Phase 2 seed-candidate loader coverage
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/main.go
-      Note: Current runner baseline and integration target for new flags and merge behavior
+      Note: |-
+        Current runner baseline and integration target for new flags and merge behavior
+        Phase 3 seedless mode and event-stream CLI wiring
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/plugin_loader.go
-      Note: Phase 1 optional plugin merge callback wiring
+      Note: |-
+        Phase 1 optional plugin merge callback wiring
+        Phase 3 plugin extension hooks and initial candidate support
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/plugin_loader_test.go
-      Note: Phase 2 merge callback output decoding coverage
+      Note: |-
+        Phase 2 merge callback output decoding coverage
+        Phase 3 plugin hook and decode coverage
     - Path: ../../../../../../../go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js
       Note: Phase 1 toy merge callback example
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/config.go
@@ -31,7 +37,9 @@ RelatedFiles:
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/format.go
       Note: Phase 1 merge template and per-key side-info formatting
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/optimizer.go
-      Note: Current go-go-gepa optimizer baseline analyzed against upstream and Python
+      Note: |-
+        Current go-go-gepa optimizer baseline analyzed against upstream and Python
+        Phase 3 merge scheduling
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/optimizer_test.go
       Note: Phase 2 component selector and merge baseline acceptance coverage
     - Path: ../../../../../../../go-go-gepa/pkg/optimizer/gepa/reflector.go
@@ -62,6 +70,7 @@ LastUpdated: 2026-02-23T11:12:00-05:00
 WhatFor: Preserve a reproducible narrative of analysis decisions, commands, and outcomes.
 WhenToUse: Use when reviewing the research process or resuming implementation work from the study.
 ---
+
 
 
 
@@ -632,3 +641,123 @@ I also closed the Phase 4 delivery checklist in `tasks.md` and recorded upload e
   - `remarquee upload md /home/manuel/workspaces/2026-02-22/add-gepa-optimizer/gepa/ttmp/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN--integrate-gepa-merge-and-multi-parameter-optimization-in-go-go-gepa-and-align-with-python-original/analysis/02-phase-1-2-implementation-report.md --remote-dir /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --non-interactive`
 - Verification command:
   - `remarquee cloud ls /ai/2026/02/23/GP-04-GEPA-MERGE-MULTIPARAM-ALIGN --long --non-interactive`
+
+## Step 8: Complete Phase 3 optional alignment enhancements
+
+This step implemented the optional Phase 3 scope in code rather than leaving it as a design note. The objective was to add Python-aligned behavior where it improves control and observability, while preserving the lightweight architecture of the current Go optimizer.
+
+I implemented three extension layers together so they compose cleanly: merge scheduling policy (`stagnation_due`), optimizer event hooks, and JS plugin extension hooks (initial candidate, component selection, and component-side side-info shaping). I also added runner flags to make these capabilities operational from CLI flows.
+
+### Prompt Context
+
+**User prompt (verbatim):** (see Step 5)
+
+**Assistant interpretation:** Continue through remaining pending tasks, including optional Phase 3 items, with implementation and validation.
+
+**Inferred user intent:** Finish the entire ticket task plan (including optional alignment improvements) as a practical system, not just a checklist.
+
+**Commit (code):** `d9a6e75` — "feat(gepa): add phase-3 scheduling and plugin extension hooks"
+
+### What I did
+
+- Added merge scheduling policy aligned with Python-style `merges_due` behavior:
+  - `go-go-gepa/pkg/optimizer/gepa/config.go`
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer.go`
+  - New config knobs:
+    - `MergeScheduler` (`probabilistic` / `stagnation_due`)
+    - `MaxMergesDue`
+- Added optimizer observability hooks:
+  - `SetEventHook(...)`
+  - event payload (`OptimizerEvent`) and event types:
+    - `merge_attempted`, `merge_accepted`, `merge_rejected`
+    - `mutate_attempted`, `mutate_accepted`, `mutate_rejected`
+- Added optimizer extension hooks for plugin-driven behavior:
+  - `SetComponentSelectorFunc(...)`
+  - `SetSideInfoFunc(...)`
+- Extended runner/plugin wiring:
+  - `go-go-gepa/cmd/gepa-runner/main.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+  - New runner flags:
+    - `--seedless`
+    - `--merge-scheduler`
+    - `--max-merges-due`
+    - `--show-events`
+  - New plugin optional hooks:
+    - `initialCandidate`
+    - `selectComponents`
+    - `componentSideInfo`
+- Updated toy plugin with examples for new hooks:
+  - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+- Added/extended tests for new behavior:
+  - `go-go-gepa/pkg/optimizer/gepa/config_test.go`
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer_test.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader_test.go`
+
+### Why
+
+- Phase 3 was the bridge between parity and ergonomics: give operators better control over merge timing, give developers better visibility into optimizer decisions, and give JS plugin authors structured extension points similar in spirit to Python adapter layers.
+
+### What worked
+
+- All new code paths passed tests and lint:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint`
+- Ticket Phase 3 tasks are now complete.
+- Seedless initialization decision is now implemented in controlled form:
+  - `--seedless` requires plugin-provided `initialCandidate()`, avoiding unsafe implicit defaults.
+
+### What didn't work
+
+- First implementation of scheduler integration test was flaky due parent-selection dynamics and candidate trajectory assumptions.
+- Fix: replaced with deterministic scheduler state-machine test that validates `merges_due` semantics directly.
+- Lint failures found and fixed:
+  - nil-check ordering in side-info builder path (`SA5011`)
+  - removed unused test helper type (`unused`)
+
+### What I learned
+
+- For optimization control logic, direct state-machine tests are often more robust than full-loop behavior tests when random parent selection is involved.
+- Event hooks and extension hooks can be added without coupling the optimizer to runner/plugin internals, as long as hook inputs remain compact and serializable.
+
+### What was tricky to build
+
+- The main difficulty was keeping extension hooks generic while still making them practical for JS plugin authors.
+- The chosen approach kept hooks explicit and optional:
+  - component selection receives candidate + available keys + next index
+  - side-info hook receives default formatted text and raw eval context
+  - seedless mode is explicit and plugin-backed, not magic fallback behavior
+
+### What warrants a second pair of eyes
+
+- Event payload semantics (especially score fields across merge vs mutate operations) in:
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer.go`
+- Plugin hook contracts for shape and error behavior in:
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+- CLI UX around seedless mode and event stream verbosity in:
+  - `go-go-gepa/cmd/gepa-runner/main.go`
+
+### What should be done in the future
+
+- Optional follow-up: document plugin hook contracts in runner README with end-to-end examples.
+- Optional follow-up: add event persistence to run recorder for post-run analytics.
+
+### Code review instructions
+
+- Review optimizer internals first:
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer.go`
+  - `go-go-gepa/pkg/optimizer/gepa/config.go`
+- Then runner/plugin contract wiring:
+  - `go-go-gepa/cmd/gepa-runner/main.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader.go`
+  - `go-go-gepa/cmd/gepa-runner/scripts/toy_math_optimizer.js`
+- Then test evidence:
+  - `go-go-gepa/pkg/optimizer/gepa/optimizer_test.go`
+  - `go-go-gepa/cmd/gepa-runner/plugin_loader_test.go`
+
+### Technical details
+
+- Commit:
+  - `go-go-gepa`: `d9a6e75`
+- Validation commands:
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 go test ./... -count=1`
+  - `GOWORK=off GOTOOLCHAIN=go1.25.7 make lint`
