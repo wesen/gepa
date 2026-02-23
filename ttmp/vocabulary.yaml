@@ -1,0 +1,36 @@
+topics:
+    - slug: architecture
+      description: architecture
+    - slug: geppetto
+      description: geppetto
+    - slug: inference
+      description: inference
+    - slug: migration
+      description: migration
+    - slug: tools
+      description: tools
+    - slug: persistence
+      description: persistence
+    - slug: sqlite
+      description: sqlite
+    - slug: glazed
+      description: glazed
+docTypes:
+    - slug: index
+      description: index
+    - slug: analysis
+      description: analysis
+    - slug: reference
+      description: reference
+intent:
+    - slug: long-term
+      description: long-term
+    - slug: short-term
+      description: short-term
+status:
+    - slug: active
+      description: active
+    - slug: done
+      description: done
+    - slug: archived
+      description: archived
