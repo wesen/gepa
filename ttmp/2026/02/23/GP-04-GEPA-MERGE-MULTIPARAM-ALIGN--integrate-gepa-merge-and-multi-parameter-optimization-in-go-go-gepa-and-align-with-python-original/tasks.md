@@ -41,6 +41,6 @@
 
 ## Phase 4: Delivery
 
-- [ ] Update this ticket changelog after each implementation chunk with commit hashes.
-- [ ] Keep diary updated with exact commands, failures, and validation outcomes.
-- [ ] Upload the final implementation report (post-port) to reMarkable.
+- [x] Update this ticket changelog after each implementation chunk with commit hashes.
+- [x] Keep diary updated with exact commands, failures, and validation outcomes.
+- [x] Upload the final implementation report (post-port) to reMarkable.
