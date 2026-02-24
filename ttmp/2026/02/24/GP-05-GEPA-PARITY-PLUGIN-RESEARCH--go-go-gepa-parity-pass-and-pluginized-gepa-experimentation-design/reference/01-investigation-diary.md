@@ -350,7 +350,7 @@ This step keeps the research deliverable operationally complete, not only text-c
 
 **Inferred user intent:** Receive a fully delivered research ticket that can be consumed immediately by collaborators.
 
-**Commit (code):** pending
+**Commit (code):** `99995f4` — "docs(gp-05): add parity and plugin-extension research bundle"
 
 ### What I did
 
@@ -411,7 +411,7 @@ After that, doctor passed cleanly and I uploaded a bundled PDF (both analysis do
 
 **Inferred user intent:** Receive a finished, validated ticket artifact set that is already published for review.
 
-**Commit (code):** pending
+**Commit (code):** `99995f4` — "docs(gp-05): add parity and plugin-extension research bundle"
 
 ### What I did
 
