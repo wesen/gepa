@@ -15,6 +15,12 @@ topics:
       description: sqlite
     - slug: glazed
       description: glazed
+    - slug: chat
+      description: Chat backend and frontend surfaces
+    - slug: backend
+      description: Backend services
+    - slug: websocket
+      description: WebSocket lifecycle & events
 docTypes:
     - slug: index
       description: index
@@ -22,11 +28,19 @@ docTypes:
       description: analysis
     - slug: reference
       description: reference
+    - slug: design-doc
+      description: Structured rationale and architecture notes
+    - slug: playbook
+      description: Operational procedures and QA/Smoke steps
+    - slug: skill
+      description: Skill documentation (what it's for and when to use it)
 intent:
     - slug: long-term
       description: long-term
     - slug: short-term
       description: short-term
+    - slug: throwaway
+      description: Temporary/experimental documentation
 status:
     - slug: active
       description: active
@@ -34,3 +48,9 @@ status:
       description: done
     - slug: archived
       description: archived
+    - slug: draft
+      description: Initial draft state
+    - slug: review
+      description: Ready for review
+    - slug: complete
+      description: Work completed
